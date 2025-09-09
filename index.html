@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Gastos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f2f2f2;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        li {
+            background: #eee;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Controle de Gastos</h1>
+        <input type="text" id="descricao" placeholder="Descrição do gasto">
+        <input type="number" id="valor" placeholder="Valor do gasto (R$)">
+        <button onclick="adicionarGasto()">Adicionar Gasto</button>
+        <h3>Gastos do Mês:</h3>
+        <ul id="listaGastos"></ul>
+        <h3>Total: R$ <span id="total">0.00</span></h3>
+    </div>
+
+    <script>
+        // Recuperar gastos do localStorage
+        let gastos = JSON.parse(localStorage.getItem('gastos')) || [];
+
+        function atualizarLista() {
+            const lista = document.getElementById('listaGastos');
+            lista.innerHTML = '';
+            let total = 0;
+
+            gastos.forEach((gasto, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `${gasto.descricao}: R$ ${gasto.valor.toFixed(2)}
+                                <button onclick="removerGasto(${index})" style="background:red;color:white;border:none;border-radius:4px;padding:2px 6px;">X</button>`;
+                lista.appendChild(li);
+                total += gasto.valor;
+            });
+
+            document.getElementById('total').innerText = total.toFixed(2);
+        }
+
+        function adicionarGasto() {
+            const descricao = document.getElementById('descricao').value.trim();
+            const valor = parseFloat(document.getElementById('valor').value);
+
+            if (descricao === '' || isNaN(valor) || valor <= 0) {
+                alert('Por favor, insira uma descrição e um valor válido!');
+                return;
+            }
+
+            gastos.push({ descricao, valor });
+            localStorage.setItem('gastos', JSON.stringify(gastos));
+
+            document.getElementById('descricao').value = '';
+            document.getElementById('valor').value = '';
+
+            atualizarLista();
+        }
+
+        function removerGasto(index) {
+            gastos.splice(index, 1);
+            localStorage.setItem('gastos', JSON.stringify(gastos));
+            atualizarLista();
+        }
+
+        // Atualiza a lista ao carregar a página
+        atualizarLista();
+    </script>
+</body>
+</html>
